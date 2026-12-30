@@ -4805,6 +4805,8 @@
       { name: "الدعم والتذاكر", vis: "public", desc: "افتح تذكرة خاصة مع فريق الدعم عبر Ticket Tool لبلاغ أو مشكلة." },
       { name: "الأسئلة الشائعة", vis: "public", desc: "أجوبة جاهزة عن أكثر الأسئلة تكرارًا." },
       { name: "الرومات الصوتية", vis: "public", desc: "جلسات دراسة ونقاش صوتي، وموسيقى مع Jockie Music." } ] },
+    { title: "مجلس النخبة", tag: "جرّب الأوامر", rooms: [
+      { name: "❖•⌨️•أوامر•النخبة•❖", vis: "public", desc: "هون جرّب أوامر البوتات." } ] },
     { title: "رومات التقديم", tag: "انضم للفرق", rooms: [
       { name: "تعليمات تقديم المساعدين", vis: "locked", desc: "روم ظاهر ومقفل للكتابة يشرح كيف تقدّم لفريق Support Team." },
       { name: "تعليمات تقديم المبرمجين", vis: "locked", desc: "روم ظاهر ومقفل للكتابة يشرح كيف تقدّم لفريق Programmer Team." } ] },
@@ -4816,13 +4818,14 @@
   var visLabels = { public: "عامة", private: "خاصة", locked: "ظاهرة ومقفلة" };
   var mapGrid = document.getElementById("mapGrid");
   function renderMap(){
-    var q = normalizeAr(document.getElementById("mapSearch").value);
+    var qTokens = normalizeAr(document.getElementById("mapSearch").value).split(/\s+/).filter(Boolean);
     var visBtn = document.querySelector(".map-filter[aria-pressed='true']");
     var vis = visBtn ? visBtn.getAttribute("data-vis") : "";
     var shownCards = 0;
     mapGrid.innerHTML = mapData.map(function(cat){
       var rooms = cat.rooms.filter(function(r){
-        var hitQ = !q || normalizeAr(cat.title + " " + r.name + " " + r.desc).indexOf(q) !== -1;
+        var hay = normalizeAr(cat.title + " " + r.name + " " + r.desc).replace(/[•❖⌨️✦⌬×]/g, " ");
+        var hitQ = qTokens.every(function(tok){ return hay.indexOf(tok) !== -1; });
         var hitV = !vis || r.vis === vis || (vis === "public" && r.vis === "locked");
         return hitQ && hitV;
       });
